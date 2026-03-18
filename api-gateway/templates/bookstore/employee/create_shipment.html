@@ -1,0 +1,45 @@
+{% extends 'bookstore/base.html' %}
+{% load static %}
+
+{% block title %}Create Shipment - Order #{{ order.id }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card" style="max-width: 600px; margin: 0 auto;">
+        <h2 style="color: var(--primary); margin-bottom: 2rem;">🚚 Create Shipment</h2>
+
+        <div style="background: #f3f4f6; padding: 1rem; border-radius: 8px; margin-bottom: 2rem;">
+            <p style="margin: 0; font-weight: 600;">Order #{{ order.id }}</p>
+            <p style="margin: 0.5rem 0 0 0; color: var(--gray);">Customer: {{ order.customer.user.username }}</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label class="form-label" for="carrier">Carrier *</label>
+                <select class="form-control" id="carrier" name="carrier" required>
+                    <option value="Vietnam Post">Vietnam Post</option>
+                    <option value="Viettel Post">Viettel Post</option>
+                    <option value="GHTK">Giao Hàng Tiết Kiệm (GHTK)</option>
+                    <option value="GHN">Giao Hàng Nhanh (GHN)</option>
+                    <option value="J&T Express">J&T Express</option>
+                    <option value="Ninja Van">Ninja Van</option>
+                </select>
+            </div>
+
+            <div style="background: #dbeafe; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                <p style="margin: 0; font-size: 0.875rem; color: #1e40af;">
+                    ℹ️ <strong>Note:</strong> A tracking number will be automatically generated when you create the
+                    shipment.
+                </p>
+            </div>
+
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-success">Create Shipment</button>
+                <a href="{% url 'employee_order_detail' order.id %}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

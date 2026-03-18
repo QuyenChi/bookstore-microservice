@@ -1,0 +1,74 @@
+{% extends 'bookstore/base.html' %}
+{% load static %}
+
+{% block title %}Order Confirmation - Bookstore{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card" style="max-width: 800px; margin: 2rem auto; text-align: center;">
+        <div style="font-size: 5rem; color: var(--success); margin-bottom: 1rem;">✓</div>
+        <h2 style="color: var(--success); margin-bottom: 1rem;">Order Placed Successfully!</h2>
+        <p style="font-size: 1.1rem; color: var(--gray); margin-bottom: 2rem;">
+            Thank you for your purchase. Your order has been received and is being processed.
+        </p>
+
+        <div
+            style="background: var(--light); padding: 2rem; border-radius: 12px; margin-bottom: 2rem; text-align: left;">
+            <h3 style="margin-bottom: 1rem;">Order Details</h3>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                <div>
+                    <strong>Order Number:</strong><br>
+                    <span style="color: var(--primary); font-size: 1.2rem;">#{{ order.id }}</span>
+                </div>
+                <div>
+                    <strong>Order Date:</strong><br>
+                    {{ order.order_date|date:"F d, Y H:i" }}
+                </div>
+                <div>
+                    <strong>Status:</strong><br>
+                    <span
+                        style="background: var(--warning); color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.85rem;">
+                        {{ order.get_status_display }}
+                    </span>
+                </div>
+                <div>
+                    <strong>Total Amount:</strong><br>
+                    <span style="font-size: 1.3rem; color: var(--primary); font-weight: bold;">${{ order.total_amount }}</span>
+                    {% if order.discount_percent and order.discount_percent > 0 %}
+                    <br><span style="font-size: 0.85rem; color: #10b981;">({{ order.discount_percent }}% off applied)</span>
+                    {% endif %}
+                </div>
+                {% if order.discount_amount and order.discount_amount > 0 %}
+                <div style="grid-column: 1 / -1;">
+                    <strong>Discount Applied:</strong><br>
+                    <span style="color: #10b981; font-weight: bold;">-${{ order.discount_amount }}</span>
+                    <br><span style="font-size: 0.85rem; color: var(--gray);">Original: ${{ order.original_total }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <h4 style="margin-top: 1.5rem; margin-bottom: 0.75rem;">Shipping Address:</h4>
+            <p style="color: var(--gray);">
+                {{ order.shipping_address }}<br>
+                {{ order.shipping_city }}, {{ order.shipping_postal_code }}<br>
+                {{ order.shipping_country }}
+            </p>
+
+            <h4 style="margin-top: 1.5rem; margin-bottom: 0.75rem;">Items Ordered:</h4>
+            {% for item in order.items.all %}
+            <div
+                style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                <span>{{ item.book.title }} (x{{ item.quantity }})</span>
+                <strong>${{ item.get_subtotal }}</strong>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+            <a href="{% url 'order_history' %}" class="btn btn-primary">View Order History</a>
+            <a href="{% url 'home' %}" class="btn btn-outline">Continue Shopping</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

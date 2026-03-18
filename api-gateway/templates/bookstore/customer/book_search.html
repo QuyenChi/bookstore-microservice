@@ -1,0 +1,118 @@
+{% extends 'bookstore/base.html' %}
+{% load static %}
+
+{% block title %}Search Books - Bookstore{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <div class="card" style="margin-bottom: 2rem;">
+        <h2 style="color: var(--primary); margin-bottom: 1.5rem;">Search Books</h2>
+
+        <form method="get" action="{% url 'book_search' %}">
+            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 1rem; align-items: end;">
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" for="q">Search</label>
+                    <input type="text" class="form-control" id="q" name="q" value="{{ query }}"
+                        placeholder="Title, author, or description...">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" for="category">Category</label>
+                    <select class="form-control" id="category" name="category">
+                        <option value="">All Categories</option>
+
+                        {% for category in categories %}
+                        <option value="{{ category.id }}">{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" for="min_price">Min Price</label>
+                    <input type="number" class="form-control" id="min_price" name="min_price" step="0.01"
+                        value="{{ min_price }}" placeholder="$0">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" for="max_price">Max Price</label>
+                    <input type="number" class="form-control" id="max_price" name="max_price" step="0.01"
+                        value="{{ max_price }}" placeholder="$999">
+                </div>
+
+                <button type="submit" class="btn btn-primary">Search</button>
+            </div>
+        </form>
+    </div>
+
+
+    <h3 style="color: white; margin-bottom: 1.5rem;">
+        {% if query %}
+        Search Results for "{{ query }}"
+        {% else %}
+        All Books
+        {% endif %}
+        <span style="font-size: 0.9rem; color: rgba(255,255,255,0.8);">
+            ({{ books|length }} found)
+        </span>
+    </h3>
+
+
+    <div class="books-grid">
+        {% for book in books %}
+        <div class="book-card fade-in">
+
+            <div class="book-image"
+                style="background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem;">
+                📖
+            </div>
+
+            <div class="book-info">
+                <h3 class="book-title">{{ book.title }}</h3>
+
+                <p class="book-author">
+                    {% for author in book.authors.all %}
+                    {{ author.name }}{% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                </p>
+
+                <div class="book-rating">
+                    <span class="stars">⭐⭐⭐⭐⭐</span>
+                    <span>({{ book.average_rating|floatformat:1 }})</span>
+                </div>
+
+                <p class="book-price">${{ book.price }}</p>
+
+                <p style="color: var(--gray); font-size: 0.85rem; margin-bottom: 1rem;">
+                    Stock: {{ book.stock_quantity }} available
+                </p>
+
+                <div style="display: flex; gap: 0.5rem;">
+                    <a href="{% url 'book_detail' book.isbn %}" class="btn btn-outline"
+                        style="flex: 1; text-align: center;">
+                        Details
+                    </a>
+
+                    {% if user.is_authenticated and user.customer_profile %}
+                    <button onclick="addToCart('{{ book.isbn }}')" class="btn btn-primary" style="flex: 1;">
+                        Add to Cart
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% empty %}
+        <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 3rem;">
+            <p style="font-size: 1.2rem; color: var(--gray);">
+                No books found matching your criteria.
+            </p>
+            <a href="{% url 'book_search' %}" class="btn btn-primary" style="margin-top: 1rem;">
+                View All Books
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

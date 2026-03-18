@@ -1,0 +1,89 @@
+{% extends 'bookstore/base.html' %}
+{% load static %}
+
+{% block title %}Update Shipment Status{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card" style="max-width: 600px; margin: 0 auto;">
+        <h2 style="color: var(--primary); margin-bottom: 2rem;">📦 Update Shipment Status</h2>
+
+        <div style="background: #f3f4f6; padding: 1rem; border-radius: 8px; margin-bottom: 2rem;">
+            <p style="margin: 0; font-weight: 600;">Order #{{ shipment.order_id }}</p>
+            <p style="margin: 0.5rem 0 0 0; color: var(--gray);">Tracking: {{ shipment.tracking_number }}</p>
+            <p style="margin: 0.5rem 0 0 0; color: var(--gray);">Current Status: <span
+                    class="badge badge-{{ shipment.status }}">{{ shipment.get_status_display }}</span></p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label class="form-label" for="status">New Status *</label>
+                <select class="form-control" id="status" name="status" required>
+                    <option value="preparing">Preparing</option>
+                    <option value="packed">Packed</option>
+                    <option value="shipped">Shipped</option>
+                    <option value="in_transit">In Transit</option>
+                    <option value="delivered">Delivered</option>
+                    <option value="returned">Returned</option>
+                </select>
+                <script>
+                    document.getElementById('status').value = "{{ shipment.status|escapejs }}";
+                </script>
+            </div>
+
+            <div style="background: #dbeafe; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                <p style="margin: 0; font-size: 0.875rem; color: #1e40af;">
+                    ℹ️ <strong>Status Workflow:</strong><br>
+                    Preparing → Packed → Shipped → In Transit → Delivered
+                </p>
+            </div>
+
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-primary">Update Status</button>
+                <a href="{% url 'employee_order_detail' shipment.order_id %}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .badge-preparing {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .badge-packed {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .badge-shipped {
+        background: #e0e7ff;
+        color: #4338ca;
+    }
+
+    .badge-in_transit {
+        background: #ddd6fe;
+        color: #6b21a8;
+    }
+
+    .badge-delivered {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .badge-returned {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends 'bookstore/base.html' %}
+{% load static %}
+
+{% block title %}Order History - Bookstore{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 style="color: white; margin-bottom: 2rem;">📦 Order History</h2>
+
+    <!-- Customer Tier Info -->
+    {% if current_tier %}
+    <div class="card" style="margin-bottom: 2rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <div style="font-size: 2.5rem;">🏆</div>
+                <div>
+                    <p style="margin: 0; font-size: 0.9rem; opacity: 0.9;">Your Current Tier</p>
+                    <p style="margin: 0; font-size: 1.8rem; font-weight: bold;">{{ current_tier.tier_name }}</p>
+                    <p style="margin: 0; font-size: 0.85rem; opacity: 0.9;">{{ current_tier.description }}</p>
+                </div>
+            </div>
+            <div style="text-align: right;">
+                <p style="margin: 0; font-size: 0.9rem; opacity: 0.9;">Total Spent</p>
+                <p style="margin: 0; font-size: 1.8rem; font-weight: bold;">${{ total_spent|floatformat:2 }}</p>
+                {% if discount_percent > 0 %}
+                <span style="background: #10b981; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.9rem; font-weight: bold;">
+                    🎉 {{ discount_percent }}% Discount on Next Order!
+                </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if orders %}
+    {% for order in orders %}
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+            <div>
+                <h3 style="color: var(--primary); margin-bottom: 0.5rem;">Order #{{ order.id }}</h3>
+                <p style="color: var(--gray);">{{ order.order_date|date:"F d, Y H:i" }}</p>
+            </div>
+            <div style="text-align: right;">
+                <span
+                    style="background: {% if order.status == 'delivered' %}var(--success){% elif order.status == 'cancelled' %}var(--danger){% else %}var(--warning){% endif %}; color: white; padding: 0.5rem 1rem; border-radius: 20px; font-weight: bold;">
+                    {{ order.get_status_display }}
+                </span>
+                <p style="font-size: 1.5rem; font-weight: bold; color: var(--primary); margin-top: 0.5rem;">${{ order.total_amount }}</p>
+            </div>
+        </div>
+
+        <div style="background: var(--light); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+            <strong>Shipping Address:</strong><br>
+            <span style="color: var(--gray);">
+                {{ order.shipping_address }}, {{ order.shipping_city }}, {{ order.shipping_postal_code }}, {{ order.shipping_country }}
+            </span>
+        </div>
+
+        <h4 style="margin-bottom: 0.75rem;">Items:</h4>
+        {% for item in order.items.all %}
+        <div
+            style="display: flex; justify-content: space-between; padding: 0.75rem; border-bottom: 1px solid var(--border);">
+            <div>
+                <strong>{{ item.book.title }}</strong>
+                <p style="color: var(--gray); font-size: 0.9rem;">Quantity: {{ item.quantity }} × ${{ item.price }}</p>
+            </div>
+            <strong>${{ item.get_subtotal }}</strong>
+        </div>
+        {% endfor %}
+
+        {% if order.shipment %}
+        <div style="margin-top: 1rem; padding: 1rem; background: #e0f2fe; border-radius: 8px;">
+            <strong>🚚 Shipment Info:</strong><br>
+            Carrier: {{ order.shipment.carrier }}<br>
+            {% if order.shipment.tracking_number %}
+            Tracking: <code>{{ order.shipment.tracking_number }}</code><br>
+            {% endif %}
+            Status: {{ order.shipment.get_status_display|default:order.shipment.status }}
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="card" style="text-align: center; padding: 4rem 2rem;">
+        <div style="font-size: 5rem; margin-bottom: 1rem;">📦</div>
+        <h3 style="margin-bottom: 1rem;">No orders yet</h3>
+        <p style="color: var(--gray); margin-bottom: 2rem;">Start shopping to see your orders here!</p>
+        <a href="{% url 'book_search' %}" class="btn btn-primary">Browse Books</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

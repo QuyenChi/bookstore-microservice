@@ -1,0 +1,147 @@
+{% extends 'bookstore/base.html' %}
+{% load static %}
+
+{% block title %}Checkout - Bookstore{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 style="color: white; margin-bottom: 2rem;">Checkout</h2>
+
+    <div style="display: grid; grid-template-columns: 1fr 400px; gap: 2rem;">
+        <div class="card">
+            <h3 style="margin-bottom: 1.5rem;">Shipping Information</h3>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label class="form-label">Full Address</label>
+                    <textarea name="address" class="form-control" required>{{ customer.address }}</textarea>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">City</label>
+                        <input type="text" name="city" class="form-control" value="{{ customer.city }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Postal Code</label>
+                        <input type="text" name="postal_code" class="form-control" value="{{ customer.postal_code }}"
+                            required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Country</label>
+                    <input type="text" name="country" class="form-control" value="{{ customer.country }}" required>
+                </div>
+
+                <h3 style="margin-top: 2rem; margin-bottom: 1.5rem;">Payment Method</h3>
+
+                <div class="form-group">
+                    <label class="form-label">Select Payment Method</label>
+                    <select name="payment_method" class="form-control" required>
+                        <option value="credit_card">Credit Card</option>
+                        <option value="debit_card">Debit Card</option>
+                        <option value="paypal">PayPal</option>
+                        <option value="cash">Cash on Delivery</option>
+                        <option value="bank_transfer">Bank Transfer</option>
+                    </select>
+                </div>
+
+                <h3 style="margin-top: 2rem; margin-bottom: 1.5rem;">Shipping Carrier</h3>
+
+                <div class="form-group">
+                    <label class="form-label">Select Carrier</label>
+                    <select name="carrier" class="form-control" required>
+                        <option value="Vietnam Post">Vietnam Post</option>
+                        <option value="DHL">DHL Express</option>
+                        <option value="FedEx">FedEx</option>
+                        <option value="Giao Hang Nhanh">Giao Hang Nhanh</option>
+                        <option value="Viettel Post">Viettel Post</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Order Notes (Optional)</label>
+                    <textarea name="notes" class="form-control" rows="3"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-success" style="width: 100%; padding: 1rem; font-size: 1.1rem;">
+                    Place Order
+                </button>
+            </form>
+        </div>
+
+        <div>
+            <!-- Customer Tier Info -->
+            {% if current_tier %}
+            <div class="card" style="margin-bottom: 1rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div style="font-size: 2rem;">🏆</div>
+                    <div>
+                        <p style="margin: 0; font-size: 0.9rem; opacity: 0.9;">Your Tier</p>
+                        <p style="margin: 0; font-size: 1.4rem; font-weight: bold;">{{ current_tier.tier_name }}</p>
+                        <p style="margin: 0; font-size: 0.85rem; opacity: 0.9;">{{ current_tier.description }}</p>
+                    </div>
+                </div>
+                {% if discount_percent > 0 %}
+                <div style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid rgba(255,255,255,0.3);">
+                    <span style="background: #10b981; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.9rem; font-weight: bold;">
+                        🎉 {{ discount_percent }}% OFF Applied!
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <div class="card">
+                <h3 style="margin-bottom: 1.5rem;">Order Summary</h3>
+
+                {% for item in cart.items.all %}
+                <div
+                    style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid var(--border);">
+                    <div>
+                        <strong>{{ item.book.title }}</strong>
+                        <p style="color: var(--gray); font-size: 0.85rem;">Qty: {{ item.quantity }}</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <strong>${{ item.get_subtotal }}</strong>
+                    </div>
+                </div>
+                {% endfor %}
+
+                <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 2px solid var(--border);">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>Subtotal:</span>
+                        <strong>${{ cart.get_total }}</strong>
+                    </div>
+                    {% if discount_percent > 0 %}
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; color: #10b981;">
+                        <span>Discount ({{ discount_percent }}%):</span>
+                        <strong>-${{ discount_amount|floatformat:2 }}</strong>
+                    </div>
+                    {% endif %}
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>Shipping:</span>
+                        <strong>$5.00</strong>
+                    </div>
+                    <div
+                        style="display: flex; justify-content: space-between; margin-top: 1rem; padding-top: 1rem; border-top: 2px solid var(--border); font-size: 1.3rem;">
+                        <strong>Total:</strong>
+                        <strong style="color: var(--primary);">${{ discounted_total|add:5|floatformat:2 }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 1rem; background: var(--light);">
+                <p style="font-size: 0.9rem; color: var(--gray);">
+                    <strong>📦 Shipping Policy:</strong><br>
+                    Orders are processed within 1-2 business days. Delivery time varies by carrier and location.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

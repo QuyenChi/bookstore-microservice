@@ -1,0 +1,68 @@
+{% extends 'bookstore/base.html' %}
+{% load static %}
+
+{% block title %}Manage Books - Bookstore{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2 style="color: white;">📚 Manage Books</h2>
+        <a href="{% url 'book_create' %}" class="btn btn-success">➕ Add New Book</a>
+    </div>
+
+    <div class="card" style="margin-bottom: 2rem;">
+        <form method="get" action="{% url 'book_list' %}">
+            <div style="display: flex; gap: 1rem;">
+                <input type="text" name="q" class="form-control" placeholder="Search by title, ISBN, or author..."
+                    value="{{ query }}" style="flex: 1;">
+                <button type="submit" class="btn btn-primary">Search</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ISBN</th>
+                    <th>Title</th>
+                    <th>Authors</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in books %}
+                <tr>
+                    <td><code>{{ book.isbn }}</code></td>
+                    <td><strong>{{ book.title }}</strong></td>
+                    <td>
+                        {% for author in book.authors.all %}
+                        {{ author.name }}{% if not forloop.last %}, {% endif %}
+                        {% endfor %}
+                    </td>
+                    <td>${{ book.price }}</td>
+                    <td>
+                        <span
+                            style="color: {% if book.stock_quantity < 10 %}var(--danger){% elif book.stock_quantity < 50 %}var(--warning){% else %}var(--success){% endif %}; font-weight: bold;">
+                            {{ book.stock_quantity }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{% url 'book_edit' book.isbn %}" class="btn btn-primary"
+                            style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Edit</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; color: var(--gray); padding: 2rem;">
+                        No books found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

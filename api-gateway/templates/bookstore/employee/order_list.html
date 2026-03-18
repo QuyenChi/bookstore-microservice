@@ -1,0 +1,147 @@
+{% extends 'bookstore/base.html' %}
+{% load static %}
+
+{% block title %}Order Management - Bookstore{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 style="color: var(--primary); margin: 0;">📦 Order Management</h2>
+            <a href="{% url 'employee_dashboard' %}" class="btn btn-outline">← Back to Dashboard</a>
+        </div>
+
+        <!-- Filter by Status -->
+        <div style="margin-bottom: 2rem;">
+            <form method="get" style="display: flex; gap: 1rem; align-items: center;">
+                <label for="status" style="font-weight: 600;">Filter by Status:</label>
+                <select name="status" id="status" class="form-control" style="width: 200px;"
+                    onchange="this.form.submit()">
+                    <option value="">All Orders</option>
+                    <option value="pending">Pending</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="processing">Processing</option>
+                    <option value="shipped">Shipped</option>
+                    <option value="delivered">Delivered</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+            </form>
+            <script>
+                document.getElementById('status').value = '{{ status_filter }}';
+            </script>
+        </div>
+
+        <!-- Orders Table -->
+        {% if orders %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th>Total Amount</th>
+                        <th>Status</th>
+                        <th>Shipment</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td><strong>#{{ order.id }}</strong></td>
+                        <td>{{ order.customer.user.username }}</td>
+                        <td>{{ order.order_date|date:"M d, Y H:i" }}</td>
+                        <td>${{ order.total_amount }}</td>
+                        <td>
+                            <span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span>
+                        </td>
+                        <td>
+                            {% if order.shipment %}
+                            <span class="badge badge-{{ order.shipment.status }}">{{ order.shipment.get_status_display }}</span>
+                            {% else %}
+                            <span style="color: var(--gray);">No shipment</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'employee_order_detail' order.id %}" class="btn btn-sm btn-primary">View
+                                Details</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 3rem; color: var(--gray);">
+            <p style="font-size: 1.2rem;">📭 No orders found</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .badge-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .badge-confirmed {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .badge-processing {
+        background: #e0e7ff;
+        color: #4338ca;
+    }
+
+    .badge-shipped {
+        background: #ddd6fe;
+        color: #6b21a8;
+    }
+
+    .badge-delivered {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .badge-completed {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .badge-cancelled {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .badge-preparing {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .badge-packed {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .badge-in_transit {
+        background: #ddd6fe;
+        color: #6b21a8;
+    }
+
+    .badge-returned {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+</style>
+{% endblock %}

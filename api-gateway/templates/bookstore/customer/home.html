@@ -1,0 +1,61 @@
+{% extends 'bookstore/base.html' %}
+{% load static %}
+
+{% block title %}Home - Bookstore{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="hero fade-in">
+        <h1>📚 Welcome to Our Bookstore</h1>
+        <p>Discover your next favorite book from our extensive collection</p>
+        <a href="{% url 'book_search' %}" class="btn btn-primary">Browse Books</a>
+    </div>
+
+    <h2 style="color: white; margin-bottom: 1.5rem;">Featured Books</h2>
+    <div class="books-grid">
+        {% for book in featured_books %}
+        <div class="book-card fade-in">
+            <div class="book-image"
+                style="background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem;">
+                📖
+            </div>
+            <div class="book-info">
+                <h3 class="book-title">{{ book.title }}</h3>
+                <p class="book-author">
+                    {% for author in book.authors.all %}
+                    {{ author.name }}{% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                </p>
+                <div class="book-rating">
+                    <span class="stars">⭐⭐⭐⭐⭐</span>
+                    <span>({{ book.average_rating|floatformat:1 }})</span>
+                </div>
+                <p class="book-price">${{ book.price }}</p>
+                <div style="display: flex; gap: 0.5rem;">
+                    <a href="{% url 'book_detail' book.isbn %}" class="btn btn-outline"
+                        style="flex: 1; text-align: center;">View Details</a>
+                    {% if user.is_authenticated and user.customer_profile %}
+                    <button onclick="addToCart('{{ book.isbn }}')" class="btn btn-primary" style="flex: 1;">Add to
+                        Cart</button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p style="color: white;">No books available at the moment.</p>
+        {% endfor %}
+    </div>
+
+    {% if categories %}
+    <h2 style="color: white; margin-top: 3rem; margin-bottom: 1.5rem;">Browse by Category</h2>
+    <div class="stats-grid">
+        {% for category in categories %}
+        <a href="{% url 'book_search' %}?category={{ category.id }}" class="stat-card" style="text-decoration: none;">
+            <div class="stat-number" style="font-size: 2rem;">📚</div>
+            <div class="stat-label" style="font-weight: bold; color: var(--dark);">{{ category.name }}</div>
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

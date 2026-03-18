@@ -1,0 +1,160 @@
+{% extends 'bookstore/base.html' %}
+{% load static %}
+
+{% block title %}{{ book.title }} - Bookstore{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card" style="margin-bottom: 2rem;">
+        <div style="display: grid; grid-template-columns: 300px 1fr; gap: 2rem;">
+            <div>
+                <div class="book-image"
+                    style="width: 100%; height: 400px; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; color: white; font-size: 5rem; border-radius: 12px;">
+                    📖
+                </div>
+            </div>
+
+            <div>
+                <h1 style="color: var(--primary); margin-bottom: 1rem;">{{ book.title }}</h1>
+
+                <p style="font-size: 1.1rem; color: var(--gray); margin-bottom: 1rem;">
+                    by {% for author in book.authors.all %}
+                    <strong>{{ author.name }}</strong>{% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                </p>
+
+                <div class="book-rating" style="margin-bottom: 1.5rem;">
+                    <span class="stars" style="font-size: 1.5rem;">⭐⭐⭐⭐⭐</span>
+                    <span style="font-size: 1.2rem;">({{ avg_rating|floatformat:1 }}/5.0)</span>
+                    <span style="color: var(--gray);">{{ reviews.count }} reviews</span>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <strong>ISBN:</strong> {{ book.isbn }}
+                    </div>
+                    <div>
+                        <strong>Publisher:</strong> {{ book.publisher.name|default:"N/A" }}
+                    </div>
+                    <div>
+                        <strong>Language:</strong> {{ book.language.name|default:"N/A" }}
+                    </div>
+                    <div>
+                        <strong>Format:</strong> {{ book.book_format.get_format_type_display|default:"N/A" }}
+                    </div>
+                    <div>
+                        <strong>Pages:</strong> {{ book.pages|default:"N/A" }}
+                    </div>
+                    <div>
+                        <strong>Published:</strong> {{ book.publication_date|date:"Y"|default:"N/A" }}
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <strong>Categories:</strong>
+                    {% for category in book.categories.all %}
+                    <span
+                        style="background: var(--primary); color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.85rem; margin-right: 0.5rem;">
+                        {{ category.name }}
+                    </span>
+                    {% endfor %}
+                </div>
+
+                <h2 class="book-price" style="font-size: 2.5rem; margin-bottom: 1rem;">${{ book.price }}</h2>
+
+                <p style="margin-bottom: 1.5rem;">
+                    <strong>Stock:</strong>
+                    {% if book.is_in_stock %}
+                    <span style="color: var(--success);">✓ {{ book.stock_quantity }} available</span>
+                    {% else %}
+                    <span style="color: var(--danger);">✗ Out of stock</span>
+                    {% endif %}
+                </p>
+
+                {% if user.is_authenticated and user.customer_profile and book.is_in_stock %}
+                <div style="display: flex; gap: 1rem;">
+                    <button onclick="addToCart('{{ book.isbn }}')" class="btn btn-primary" style="flex: 1;">
+                        🛒 Add to Cart
+                    </button>
+                    <a href="{% url 'cart_view' %}" class="btn btn-secondary" style="flex: 1; text-align: center;">
+                        View Cart
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if book.description %}
+        <div style="margin-top: 2rem; padding-top: 2rem; border-top: 2px solid var(--border);">
+            <h3 style="margin-bottom: 1rem;">Description</h3>
+            <p style="line-height: 1.8; color: var(--gray);">{{ book.description }}</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Reviews Section -->
+    <div class="card" style="margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 1.5rem;">Customer Reviews</h3>
+
+        {% if user.is_authenticated and user.customer_profile %}
+        <form method="post" action="{% url 'add_review' book.isbn %}"
+            style="background: var(--light); padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem;">
+            {% csrf_token %}
+            <h4 style="margin-bottom: 1rem;">Write a Review</h4>
+
+            <div class="form-group">
+                <label class="form-label">Rating</label>
+                <select name="rating" class="form-control" required>
+                    <option value="5">⭐⭐⭐⭐⭐ (5 stars)</option>
+                    <option value="4">⭐⭐⭐⭐ (4 stars)</option>
+                    <option value="3">⭐⭐⭐ (3 stars)</option>
+                    <option value="2">⭐⭐ (2 stars)</option>
+                    <option value="1">⭐ (1 star)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Comment</label>
+                <textarea name="comment" class="form-control" rows="4"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Submit Review</button>
+        </form>
+        {% endif %}
+
+        {% for review in reviews %}
+        <div style="padding: 1.5rem; border-bottom: 1px solid var(--border);">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <strong>{{ review.customer.user.username }}</strong>
+                <span class="stars">{% for i in "12345" %}{% if forloop.counter <= review.rating %}⭐{% endif %}{% endfor %}</span>
+            </div>
+            <p style="color: var(--gray); margin-bottom: 0.5rem;">{{ review.comment }}</p>
+            <small style="color: var(--gray);">{{ review.review_date|date:"F d, Y" }}</small>
+        </div>
+        {% empty %}
+        <p style="color: var(--gray); text-align: center;">No reviews yet. Be the first to review this book!</p>
+        {% endfor %}
+    </div>
+
+    <!-- Recommended Books -->
+    {% if recommended_books %}
+    <h3 style="color: white; margin-bottom: 1.5rem;">You May Also Like</h3>
+    <div class="books-grid">
+        {% for rec_book in recommended_books %}
+        <div class="book-card">
+            <div class="book-image"
+                style="background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem;">
+                📖
+            </div>
+            <div class="book-info">
+                <h3 class="book-title">{{ rec_book.title }}</h3>
+                <p class="book-price">${{ rec_book.price }}</p>
+                <a href="{% url 'book_detail' rec_book.isbn %}" class="btn btn-outline"
+                    style="width: 100%; text-align: center;">View Details</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

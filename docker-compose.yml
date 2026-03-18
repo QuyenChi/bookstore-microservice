@@ -1,0 +1,165 @@
+services:
+
+  # ── Customer Management ──────────────────────────────────────────────────
+  customer-service:
+    build: ./customer-service
+    ports:
+      - "8001:8000"
+    environment:
+      - DJANGO_SETTINGS_MODULE=customer_service.settings
+      - CART_SERVICE_URL=http://cart-service:8000
+      - ORDER_SERVICE_URL=http://order-service:8000
+    volumes:
+      - ./data/customer-service:/app/data
+    depends_on:
+      - cart-service
+
+  staff-service:
+    build: ./staff-service
+    ports:
+      - "8002:8000"
+    environment:
+      - DJANGO_SETTINGS_MODULE=staff_service.settings
+    volumes:
+      - ./data/staff-service:/app/data
+
+  manager-service:
+    build: ./manager-service
+    ports:
+      - "8003:8000"
+    environment:
+      - DJANGO_SETTINGS_MODULE=manager_service.settings
+    volumes:
+      - ./data/manager-service:/app/data
+
+  # ── Catalog & Books ───────────────────────────────────────────────────────
+  book-service:
+    build: ./book-service
+    ports:
+      - "8004:8000"
+    environment:
+      - DJANGO_SETTINGS_MODULE=book_service.settings
+    volumes:
+      - ./data/book-service:/app/data
+    depends_on:
+      - catalog-service
+
+  catalog-service: 
+    build: ./catalog-service
+    ports:
+      - "8005:8000"
+    environment:
+      - DJANGO_SETTINGS_MODULE=catalog_service.settings
+    volumes:
+      - ./data/catalog-service:/app/data
+
+  # ── Shopping & Orders ─────────────────────────────────────────────────────
+  cart-service:
+    build: ./cart-service
+    ports:
+      - "8006:8000"
+    environment:
+      - DJANGO_SETTINGS_MODULE=cart_service.settings
+      - CATALOG_SERVICE_URL=http://catalog-service:8000
+    volumes:
+      - ./data/cart-service:/app/data
+    depends_on:
+      - catalog-service
+
+  order-service:
+    build: ./order-service
+    ports:
+      - "8007:8000"
+    environment:
+      - DJANGO_SETTINGS_MODULE=order_service.settings
+      - CATALOG_SERVICE_URL=http://catalog-service:8000
+      - BOOK_SERVICE_URL=http://book-service:8000
+      - CART_SERVICE_URL=http://cart-service:8000
+      - CUSTOMER_SERVICE_URL=http://customer-service:8000
+      - PAY_SERVICE_URL=http://pay-service:8000
+      - SHIP_SERVICE_URL=http://ship-service:8000
+    volumes:
+      - ./data/order-service:/app/data
+    depends_on:
+      - catalog-service
+      - book-service
+      - cart-service
+      - customer-service
+      - pay-service
+      - ship-service
+
+  # ── Payment & Shipping ────────────────────────────────────────────────────
+  pay-service:
+    build: ./pay-service
+    ports:
+      - "8008:8000"
+    environment:
+      - DJANGO_SETTINGS_MODULE=pay_service.settings
+    volumes:
+      - ./data/pay-service:/app/data
+
+  ship-service:
+    build: ./ship-service
+    ports:
+      - "8009:8000"
+    environment:
+      - DJANGO_SETTINGS_MODULE=ship_service.settings
+    volumes:
+      - ./data/ship-service:/app/data
+
+  # ── Reviews & Recommendations ─────────────────────────────────────────────
+  comment-rate-service:
+    build: ./comment-rate-service
+    ports:
+      - "8010:8000"
+    environment:
+      - DJANGO_SETTINGS_MODULE=comment_rate_service.settings
+    volumes:
+      - ./data/comment-rate-service:/app/data
+
+  recommender-ai-service:
+    build: ./recommender-ai-service
+    ports:
+      - "8011:8000"
+    environment:
+      - DJANGO_SETTINGS_MODULE=recommender_ai_service.settings
+      - CATALOG_SERVICE_URL=http://catalog-service:8000
+      - CUSTOMER_SERVICE_URL=http://customer-service:8000
+    volumes:
+      - ./data/recommender-ai-service:/app/data
+    depends_on:
+      - catalog-service
+      - customer-service
+
+  # ── API Gateway ───────────────────────────────────────────────────────────
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8000:8000"
+    environment:
+      - DJANGO_SETTINGS_MODULE=api_gateway.settings
+      - CUSTOMER_SERVICE_URL=http://customer-service:8000
+      - STAFF_SERVICE_URL=http://staff-service:8000
+      - MANAGER_SERVICE_URL=http://manager-service:8000
+      - BOOK_SERVICE_URL=http://book-service:8000
+      - CATALOG_SERVICE_URL=http://catalog-service:8000
+      - CART_SERVICE_URL=http://cart-service:8000
+      - ORDER_SERVICE_URL=http://order-service:8000
+      - PAYMENT_SERVICE_URL=http://pay-service:8000
+      - SHIP_SERVICE_URL=http://ship-service:8000
+      - REVIEW_SERVICE_URL=http://comment-rate-service:8000
+      - RECOMMENDER_AI_SERVICE_URL=http://recommender-ai-service:8000
+    volumes:
+      - ./data/api-gateway:/app/data
+    depends_on:
+      - customer-service
+      - staff-service
+      - manager-service
+      - book-service
+      - catalog-service
+      - cart-service
+      - order-service
+      - pay-service
+      - ship-service
+      - comment-rate-service
+      - recommender-ai-service
